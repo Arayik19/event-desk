@@ -1,3 +1,5 @@
+import type {Draft, RunStep} from '@event-desk/shared';
+
 import {sql} from 'drizzle-orm';
 import {
   date,
@@ -5,13 +7,16 @@ import {
   uuid,
   check,
   index,
+  jsonb,
   pgEnum,
   integer,
   pgTable,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 export const requestSource = pgEnum('request_source', ['sample', 'visitor']);
+export const runStatus = pgEnum('run_status', ['running', 'done', 'failed']);
 
 /** Money is stored in euro cents, so prices never pick up rounding errors. */
 export const rooms = pgTable('rooms', {
@@ -64,3 +69,29 @@ export const eventRequests = pgTable('event_requests', {
   senderName: text('sender_name').notNull(),
   receivedAt: timestamp('received_at', {withTimezone: true}).notNull().defaultNow(),
 });
+
+/** One attempt by the agent to handle a request. Cost is in millionths of a US dollar. */
+export const agentRuns = pgTable(
+  'agent_runs',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    steps: jsonb().$type<RunStep[]>().notNull().default([]),
+    draft: jsonb().$type<Draft>(),
+    error: text(),
+    model: text().notNull(),
+    status: runStatus().notNull().default('running'),
+    requestId: uuid('request_id')
+      .notNull()
+      .references(() => eventRequests.id, {onDelete: 'cascade'}),
+    costMicros: integer('cost_micros').notNull().default(0),
+    startedAt: timestamp('started_at', {withTimezone: true}).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', {withTimezone: true}),
+  },
+  (table) => [
+    index('agent_runs_request').on(table.requestId, table.startedAt),
+    // Two visitors who press the button together must not pay for the same work twice.
+    uniqueIndex('agent_runs_one_running')
+      .on(table.requestId)
+      .where(sql`${table.status} = 'running'`),
+  ],
+);

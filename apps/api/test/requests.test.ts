@@ -2,17 +2,10 @@ import type {INestApplication} from '@nestjs/common';
 import type {Database} from '../src/database/create-database.js';
 
 import request from 'supertest';
-import {Test} from '@nestjs/testing';
 import {it, expect, describe, afterAll, beforeAll} from 'vitest';
 import {eventRequestSchema, eventRequestSummarySchema} from '@event-desk/shared';
-import {AppModule} from '../src/app.module.js';
-import {DATABASE} from '../src/database/constants.js';
+import {startApp} from './start-app.js';
 import {setupDatabase} from '../src/database/setup-database.js';
-import {createDatabase} from '../src/database/create-database.js';
-
-const url =
-  process.env.TEST_DATABASE_URL ??
-  'postgres://event_desk:event_desk@localhost:5432/event_desk_test';
 
 const newRequest = {
   senderName: 'Dana',
@@ -24,19 +17,9 @@ let app: INestApplication;
 let database: Database;
 
 beforeAll(async () => {
-  database = createDatabase(url);
-  await setupDatabase(database);
-
-  const module = await Test.createTestingModule({imports: [AppModule]})
-    .overrideProvider(DATABASE)
-    .useValue(database)
-    .compile();
-
-  app = module.createNestApplication();
-  await app.init();
+  ({app, database} = await startApp());
 });
 
-// Closing the app also closes the database pool.
 afterAll(() => app?.close());
 
 describe('GET /health', () => {

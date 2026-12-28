@@ -9,6 +9,6 @@ export async function callApi(path: string, init?: RequestInit): Promise<Respons
   return fetch(`${base}${path}`, {
     ...init,
     cache: 'no-store',
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: init?.signal ?? AbortSignal.timeout(TIMEOUT_MS),
   });
 }
