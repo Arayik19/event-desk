@@ -1,0 +1,15 @@
+# Local database. The pgvector image is used so hotel policies can be searched by meaning later.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: event_desk
+      POSTGRES_PASSWORD: event_desk
+      POSTGRES_DB: event_desk
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
