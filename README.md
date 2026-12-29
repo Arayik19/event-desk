@@ -6,7 +6,7 @@ A booking desk for an invented hotel, where an AI agent turns messy event reques
 
 ## Run it
 
-You need Node 22+, pnpm (`corepack enable`) and Docker.
+You need Node 22+, pnpm 10 (`npm install -g pnpm@10`) and Docker. No Docker? See [below](#without-docker).
 
 ```bash
 pnpm install
@@ -18,12 +18,20 @@ pnpm dev                      # site on localhost:3000, API on localhost:4000
 
 To use the agent, put your Anthropic API key after `ANTHROPIC_API_KEY=` in `apps/api/.env` and restart `pnpm dev`. Git ignores that file. Everything else works without a key.
 
+### Without Docker
+
+Any PostgreSQL database works, such as a free one from [Neon](https://neon.com). Skip the `docker compose` step and set `DATABASE_URL` in `apps/api/.env` to that database's connection string before running `pnpm db:setup`. Use an empty database, because the setup creates its own tables.
+
+### Tests
+
 The API tests never call the real AI. They use a second database. Create it once, then run the tests:
 
 ```bash
 docker compose exec db createdb -U event_desk event_desk_test
 pnpm test
 ```
+
+Without Docker, set `TEST_DATABASE_URL` to a separate empty database instead. The tests delete data in it, so never point it at the one the app uses.
 
 ## Layout
 
