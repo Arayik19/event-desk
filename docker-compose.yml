@@ -1,4 +1,4 @@
-# Local database. The pgvector image is used so hotel policies can be searched by meaning later.
+# Local database. The pgvector image is ready for searching policies by meaning, if that proves useful.
 services:
   db:
     image: pgvector/pgvector:pg17

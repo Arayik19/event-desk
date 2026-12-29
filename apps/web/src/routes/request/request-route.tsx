@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import {fetchRequest} from './fetch-request';
-import {RequestLetter} from '@/features/request-letter';
+import {fetchLatestRun} from './fetch-latest-run';
+import {RequestWorkspace} from './request-workspace';
 
 export async function RequestRoute({params}: PageProps<'/requests/[id]'>) {
   const request = await fetchRequest((await params).id);
+  const run = await fetchLatestRun(request.id);
 
   return (
     <div className="py-10">
@@ -11,7 +13,7 @@ export async function RequestRoute({params}: PageProps<'/requests/[id]'>) {
         Back to the inbox
       </Link>
 
-      <RequestLetter request={request} />
+      <RequestWorkspace key={request.id} initialRun={run} request={request} />
     </div>
   );
 }
