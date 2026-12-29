@@ -1,17 +1,19 @@
-import type {AgentRun} from '@event-desk/shared';
+import type {AgentRun, NewDecision} from '@event-desk/shared';
 
 import {RunStep} from './run-step';
-import {DraftCard} from './draft-card';
 import {RunSummary} from './run-summary';
+import {DraftReview} from './draft-review';
+import {describeProgress} from '../utils/describe-progress';
 
 type AgentPanelProps = {
   isBusy: boolean;
   run: AgentRun | null;
   problem: string | null;
   onStart: () => void;
+  onDecide: (decision: NewDecision) => Promise<string | null>;
 };
 
-export function AgentPanel({run, isBusy, problem, onStart}: AgentPanelProps) {
+export function AgentPanel({run, isBusy, problem, onStart, onDecide}: AgentPanelProps) {
   return (
     <section aria-labelledby="agent-heading">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -51,12 +53,14 @@ export function AgentPanel({run, isBusy, problem, onStart}: AgentPanelProps) {
       ) : null}
 
       <p role="status" className="mt-6 text-soft empty:hidden">
-        {isBusy ? (run?.steps.length ? 'Deciding what to do next…' : 'Reading the email…') : ''}
+        {isBusy ? describeProgress(run) : ''}
       </p>
 
       {run?.error ? <p className="mt-6 text-alert">{run.error}</p> : null}
 
-      {run?.draft ? <DraftCard draft={run.draft} /> : null}
+      {run?.draft ? (
+        <DraftReview key={run.id} draft={run.draft} decision={run.decision} onDecide={onDecide} />
+      ) : null}
 
       {run?.finishedAt ? <RunSummary run={run} /> : null}
     </section>

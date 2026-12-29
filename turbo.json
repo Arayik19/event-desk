@@ -9,6 +9,7 @@
     "lint": {"dependsOn": ["^build"]},
     "typecheck": {"dependsOn": ["^build"]},
     "test": {"dependsOn": ["^build"], "env": ["TEST_DATABASE_URL"]},
+    "runs:save": {"dependsOn": ["build"], "env": ["DATABASE_URL"], "cache": false},
     "db:setup": {"dependsOn": ["build"], "env": ["DATABASE_URL"], "cache": false}
   }
 }

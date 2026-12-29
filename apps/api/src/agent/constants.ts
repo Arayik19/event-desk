@@ -1,5 +1,10 @@
 export const AGENT_MODEL = Symbol('AGENT_MODEL');
 
+export const SAVED_RUNS = Symbol('SAVED_RUNS');
+
+/** Pause between the steps of a replay, so visitors can follow them. */
+export const REPLAY_STEP_MS = 700;
+
 export const MAX_TURNS = 10;
 
 /** No new turn starts after this, so a run always ends well before it counts as cut off. */

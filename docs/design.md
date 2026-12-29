@@ -25,11 +25,17 @@ Each step is saved and streamed to the page. A run stops after 10 turns or about
 
 Policy search uses PostgreSQL full-text search, not embeddings. Anthropic has no embedding model, so searching by meaning needs a second AI provider or a model hosted next to the API. The AI test set in step 4 will show whether seven short policies need that.
 
+## Decisions and saved runs
+
+Staff approve a draft, approve their own version of it, or reject it with a reason. One decision per run. The agent's draft is never overwritten, so both versions stay visible. The price table cannot be edited.
+
+A sample request replays a real run from `apps/api/saved-runs.json`, which costs nothing. Every visitor gets their own copy, reached only through its link, so nobody sees what someone else typed on a shared sample. A sample without a saved run goes to the real agent.
+
 ## Build order
 
 1. Repo, database, invented hotel, inbox (done)
 2. The agent and its tools, working live on the request page (done)
-3. Approve, edit and reject, plus saved runs for the samples
+3. Approve, edit and reject, plus saved runs for the samples (done)
 4. AI test set of about 30 requests, and the quality page
 5. MCP server, spending limits, and going live
 6. README with the key decisions, and a card on the portfolio

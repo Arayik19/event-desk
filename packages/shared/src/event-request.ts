@@ -1,13 +1,5 @@
 import {z} from 'zod';
-
-// PostgreSQL text columns cannot store the NUL character, so reject it here instead of failing there.
-const text = (min: number, max: number) =>
-  z
-    .string()
-    .trim()
-    .min(min)
-    .max(max)
-    .refine((value) => !value.includes('\0'), 'Contains a character that cannot be saved');
+import {text} from './text.js';
 
 /** What a visitor sends when they write their own request. */
 export const newEventRequestSchema = z.object({

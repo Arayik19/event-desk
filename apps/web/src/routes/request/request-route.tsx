@@ -1,11 +1,13 @@
 import Link from 'next/link';
+import {fetchRun} from './fetch-run';
 import {fetchRequest} from './fetch-request';
 import {fetchLatestRun} from './fetch-latest-run';
 import {RequestWorkspace} from './request-workspace';
 
-export async function RequestRoute({params}: PageProps<'/requests/[id]'>) {
+export async function RequestRoute({params, searchParams}: PageProps<'/requests/[id]'>) {
   const request = await fetchRequest((await params).id);
-  const run = await fetchLatestRun(request.id);
+  const {run: runId} = await searchParams;
+  const run = (await fetchRun(request.id, runId)) ?? (await fetchLatestRun(request.id));
 
   return (
     <div className="py-10">

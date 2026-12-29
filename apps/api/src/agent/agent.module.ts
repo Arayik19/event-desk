@@ -1,9 +1,10 @@
 import {Module} from '@nestjs/common';
 import Anthropic from '@anthropic-ai/sdk';
-import {AGENT_MODEL} from './constants.js';
+import {loadSavedRuns} from './saved-runs.js';
 import {RunsService} from './runs.service.js';
 import {RunsController} from './runs.controller.js';
 import {HotelModule} from '../hotel/hotel.module.js';
+import {SAVED_RUNS, AGENT_MODEL} from './constants.js';
 import {createAnthropicModel} from './anthropic-model.js';
 import {RequestsModule} from '../requests/requests.module.js';
 
@@ -19,9 +20,18 @@ function createModel() {
   );
 }
 
+/** With LIVE_SAMPLES=true the samples run for real, which is how new runs are made to save. */
+function pickSavedRuns() {
+  return process.env.LIVE_SAMPLES === 'true' ? [] : loadSavedRuns();
+}
+
 @Module({
   imports: [HotelModule, RequestsModule],
-  providers: [RunsService, {provide: AGENT_MODEL, useFactory: createModel}],
+  providers: [
+    RunsService,
+    {provide: AGENT_MODEL, useFactory: createModel},
+    {provide: SAVED_RUNS, useFactory: pickSavedRuns},
+  ],
   controllers: [RunsController],
 })
 export class AgentModule {}

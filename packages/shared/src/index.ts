@@ -11,7 +11,19 @@ export {
   runStepSchema,
   agentRunSchema,
   agentToolSchema,
+  decisionSchema,
+  newDecisionSchema,
   factFieldSchema,
   latestRunSchema,
 } from './agent-run.js';
-export type {Fact, Price, Draft, RunStep, AgentRun, FactField, AgentTool} from './agent-run.js';
+export type {
+  Fact,
+  Price,
+  Draft,
+  RunStep,
+  AgentRun,
+  Decision,
+  FactField,
+  AgentTool,
+  NewDecision,
+} from './agent-run.js';
