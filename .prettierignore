@@ -5,3 +5,4 @@ dist
 .turbo
 apps/api/drizzle
 docs/rules
+apps/api/saved-runs.json

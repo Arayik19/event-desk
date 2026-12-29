@@ -2,7 +2,7 @@
 
 A booking desk for an invented hotel, where an AI agent turns messy event requests into draft quotes for a person to approve.
 
-**Status:** step 2 of 6. The agent reads a request, checks rooms and policies, and drafts a quote or a reply. Approving and editing drafts comes next. See [the design](docs/design.md).
+**Status:** step 3 of 6. The agent reads a request, checks rooms and policies, and drafts a quote or a reply. A person then approves, edits or rejects it. Testing the agent on about 30 requests comes next. See [the design](docs/design.md).
 
 ## Run it
 
@@ -17,6 +17,14 @@ pnpm dev                      # site on localhost:3000, API on localhost:4000
 ```
 
 To use the agent, put your Anthropic API key after `ANTHROPIC_API_KEY=` in `apps/api/.env` and restart `pnpm dev`. Git ignores that file. Everything else works without a key.
+
+### Save runs for the samples
+
+Visitors watch saved runs on the sample requests, so they spend no API credit. To record them:
+
+1. Set `LIVE_SAMPLES=true` in `apps/api/.env`, restart `pnpm dev`, and run the agent on each sample.
+2. Reject any draft you don't want to show, and run that sample again.
+3. Run `pnpm runs:save`. It writes the newest run of each sample that you didn't reject to `apps/api/saved-runs.json`. Commit that file.
 
 ### Without Docker
 

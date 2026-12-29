@@ -215,10 +215,98 @@ describe('POST /requests/:id/runs', () => {
     await request(app.getHttpServer()).post(`/requests/${MARTA}/runs`).expect(503);
   });
 
+  it('does not count replays against the limit', async () => {
+    await database.insert(agentRuns).values({
+      model: 'scripted',
+      status: 'done',
+      isReplay: true,
+      requestId: MARTA,
+      costMicros: 10_000_000,
+    });
+
+    const updates = await run(MARTA, [
+      {tool: 'draft_reply', input: {message: 'Hi', staffNotes: []}},
+    ]);
+
+    expect(updates.at(-1)?.status).toBe('done');
+  });
+
   it('answers 404 for an unknown request', async () => {
     await request(app.getHttpServer())
       .post('/requests/00000000-0000-4000-8000-000000000000/runs')
       .expect(404);
+  });
+});
+
+describe('POST /requests/:id/runs/:runId/decision', () => {
+  const reply = {tool: 'draft_reply', input: {message: 'Hello Marta', staffNotes: []}};
+  const decide = (requestId: string, runId: string, decision: object) =>
+    request(app.getHttpServer())
+      .post(`/requests/${requestId}/runs/${runId}/decision`)
+      .send(decision);
+  const approval = {outcome: 'approved', message: 'Hello Marta, edited'};
+
+  it('keeps the edited text next to the draft of the agent', async () => {
+    const {id} = (await run(MARTA, [reply])).at(-1)!;
+    const {body} = await decide(MARTA, id, approval).expect(201);
+
+    expect(agentRunSchema.parse(body)).toMatchObject({
+      draft: {message: 'Hello Marta'},
+      decision: approval,
+    });
+
+    const saved = await request(app.getHttpServer()).get(`/requests/${MARTA}/runs/${id}`);
+
+    expect(saved.body).toEqual(body);
+  });
+
+  it('accepts one decision only', async () => {
+    const {id} = (await run(MARTA, [reply])).at(-1)!;
+    const answers = await Promise.all([
+      decide(MARTA, id, approval),
+      decide(MARTA, id, {outcome: 'rejected', reason: ''}),
+    ]);
+
+    expect(answers.map(({status}) => status).sort()).toEqual([201, 409]);
+  });
+
+  it.each([
+    ['an empty message', {outcome: 'approved', message: '  '}],
+    ['an unknown outcome', {outcome: 'sent', message: 'Hi'}],
+  ])('answers 400 for %s', async (_case, decision) => {
+    const {id} = (await run(MARTA, [reply])).at(-1)!;
+
+    await decide(MARTA, id, decision).expect(400);
+  });
+
+  it('answers 409 for a run without a draft, and 404 through the wrong request', async () => {
+    const {id} = (await run(MARTA, ['refusal'])).at(-1)!;
+
+    await decide(MARTA, id, approval).expect(409);
+    await decide(PRIYA, id, approval).expect(404);
+  });
+
+  it('never shows a decision on a sample to the next visitor', async () => {
+    const {id} = (await run(MARTA, [reply])).at(-1)!;
+
+    await decide(MARTA, id, approval);
+
+    const {body} = await request(app.getHttpServer()).get(`/requests/${MARTA}/runs/latest`);
+
+    expect(body.run).toBeNull();
+  });
+
+  it('shows the decision again on a request that a visitor wrote', async () => {
+    const own = await request(app.getHttpServer())
+      .post('/requests')
+      .send({senderName: 'Dana', subject: 'Team day', body: 'Thirty people, one room in June.'});
+    const {id} = (await run(own.body.id, [reply])).at(-1)!;
+
+    await decide(own.body.id, id, approval);
+
+    const {body} = await request(app.getHttpServer()).get(`/requests/${own.body.id}/runs/latest`);
+
+    expect(body.run.decision).toMatchObject(approval);
   });
 });
 

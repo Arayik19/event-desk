@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "pnpm --filter @event-desk/api db:generate",
-    "db:setup": "turbo run db:setup"
+    "db:setup": "turbo run db:setup",
+    "runs:save": "turbo run runs:save"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

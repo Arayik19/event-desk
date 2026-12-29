@@ -1,4 +1,4 @@
-import type {Draft, RunStep} from '@event-desk/shared';
+import type {Draft, RunStep, Decision} from '@event-desk/shared';
 
 import {sql} from 'drizzle-orm';
 import {
@@ -9,6 +9,7 @@ import {
   index,
   jsonb,
   pgEnum,
+  boolean,
   integer,
   pgTable,
   timestamp,
@@ -79,6 +80,8 @@ export const agentRuns = pgTable(
     draft: jsonb().$type<Draft>(),
     error: text(),
     model: text().notNull(),
+    decision: jsonb().$type<Decision>(),
+    isReplay: boolean('is_replay').notNull().default(false),
     status: runStatus().notNull().default('running'),
     requestId: uuid('request_id')
       .notNull()
